@@ -61,6 +61,15 @@ button{font:inherit;cursor:pointer;color:inherit}
   <button class="pill" id="beMochi" aria-pressed="false">Mochi 🍡</button>
 </div>
 <p class="status" id="status" role="status"></p>
+<style>
+.tabs{display:flex;gap:8px;margin:0 0 20px}
+.tabs .pill{flex:1 1 0}
+#tabs[hidden],#adv [hidden]{display:none!important}
+</style>
+<nav class="tabs" id="tabs" aria-label="Notes or adventures" hidden>
+  <button class="pill" id="tabNotes" aria-pressed="true">💌 Notes</button>
+  <button class="pill" id="tabAdv" aria-pressed="false">🗺️ Adventures</button>
+</nav>
 
 <style>
 .sec{margin:0 0 28px}
@@ -183,6 +192,92 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;color:var(--ink);background:
   <h2>Notes you left</h2>
   <div id="sentList"></div>
 </section>
+<style>
+/* ADVENTURES  a shared trip calendar: same snack tin, now with a map in it */
+.adv .head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 12px}
+.adv .head h2{margin:0}
+.adv .sub{color:var(--soft);font-size:14px;margin:0 0 12px}
+.adv input[type=text],.adv input[type=date],.adv input[type=time],.adv select{font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:9px 12px;min-height:44px;width:100%}
+.advmsg{min-height:1.2em;font-weight:700;color:var(--nut);margin:0 0 10px}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mh h3{font-size:19px}
+.nav{min-width:44px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-size:20px;line-height:1}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.grid .dow{font-size:12px;color:var(--soft);font-weight:700;padding-bottom:2px}
+.grid .d{min-height:44px;border-radius:12px;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;padding:2px 0;line-height:1.15}
+.grid .d.trip{background:var(--mochi2);font-weight:700}
+.grid .d.now{box-shadow:inset 0 0 0 2px var(--nut)}
+.grid .d .e{font-size:12px}
+.trip{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px 16px;box-shadow:0 6px 20px -14px rgba(80,50,30,.35);margin-bottom:10px}
+.em{font-size:30px;width:56px;height:56px;border-radius:18px;background:var(--mochi2);display:grid;place-items:center;flex:none}
+.trip h3{font-size:19px;margin-bottom:2px}
+.trip .when,.thead .when{font-size:14px;color:var(--soft)}
+.cd{font-size:13px;font-weight:700;color:var(--nut);margin-top:2px}
+.past summary{cursor:pointer;font-weight:700;color:var(--soft);min-height:44px;display:flex;align-items:center}
+.tripform{margin-bottom:16px}
+.tripform h3{font-size:19px;margin-bottom:8px}
+.tripform .two{display:flex;gap:8px}
+.tripform .two>div{flex:1 1 0}
+.tripform .btns{display:flex;gap:8px;margin-top:14px}
+.tripform .btns .send{margin-top:0;flex:1}
+.emojis{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 4px}
+.emojis button{min-width:44px;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:22px}
+.emojis button[aria-pressed=true]{border-color:var(--mochi);background:var(--mochi2)}
+.back{border:0;background:none;color:var(--nut);font-weight:700;min-height:44px;padding:0;margin-bottom:6px}
+.thead{display:flex;gap:14px;align-items:center}
+.thead h2{font-size:24px;margin-bottom:2px}
+.tools{display:flex;gap:4px;margin-top:6px}
+.day{border-top:1px dashed var(--line);padding:12px 0 6px;scroll-margin-top:12px}
+.day:first-of-type{border-top:0;padding-top:2px}
+.day h4{font:600 17px Fredoka,Nunito,sans-serif;margin:0 0 4px}
+.day h4 small{font:600 13px Nunito,sans-serif;color:var(--soft);margin-left:6px}
+.day.hl{animation:hl 2s ease-out}
+@keyframes hl{from{background:var(--mochi2)}to{background:transparent}}
+.it{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.it .ck{display:grid;place-items:center;min-width:32px;min-height:36px;flex:none}
+.it .ck input{width:22px;height:22px;accent-color:var(--nut);margin:0}
+.it .tx{flex:1 1 auto;padding-top:6px;overflow-wrap:anywhere}
+.it .tx.done{text-decoration:line-through;color:var(--soft)}
+.it .tm{font-weight:700;color:var(--nut);margin-right:6px}
+.it .by{font-size:12px;color:var(--soft);text-decoration:none}
+.it select{width:auto;max-width:150px;font-size:14px;min-height:36px;padding:4px 8px;margin-top:2px}
+.x{border:0;background:none;color:var(--soft);min-width:36px;min-height:36px;font-size:17px;padding:0;flex:none}
+.add{display:flex;gap:6px;margin:4px 0 6px}
+.adv .add input[type=time]{flex:0 0 108px;width:108px;padding:9px 6px}
+.adv .add input[type=text]{flex:1 1 auto}
+.empty.sm{font-size:14px;padding:2px 0}
+</style>
+<section class="sec adv" id="adv" hidden>
+  <p class="advmsg" id="advMsg" role="status"></p>
+  <div class="card" id="advSetup" hidden>
+    <h2>Almost ready 🗺️</h2>
+    <p class="sub" style="margin-top:8px">The adventure calendar needs a one-time setup in Supabase before it can save trips. Your notes work as usual in the meantime.</p>
+  </div>
+  <form class="card tripform" id="tripForm" hidden>
+    <h3 id="tripFormTitle">Plan a new adventure</h3>
+    <label class="f" for="tTitle">Name it</label>
+    <input type="text" id="tTitle" maxlength="80" placeholder="Taipei &amp; Yilan writing retreat" required>
+    <label class="f" for="tPlace">Where</label>
+    <input type="text" id="tPlace" maxlength="80" placeholder="Taiwan">
+    <div class="lab" style="font-weight:700;margin:10px 0 4px">Pick a sticker</div>
+    <div class="emojis" id="tEmoji"></div>
+    <div class="two">
+      <div><label class="f" for="tFrom">From</label><input type="date" id="tFrom" required></div>
+      <div><label class="f" for="tTo">To</label><input type="date" id="tTo" required></div>
+    </div>
+    <div class="btns"><button class="send" type="submit" id="tSave">Save adventure</button><button class="pill" type="button" id="tCancel">Cancel</button></div>
+  </form>
+  <div id="advHome">
+    <div class="card">
+      <div class="mh"><button class="nav" id="calPrev" aria-label="Previous month">‹</button><h3 id="calTitle"></h3><button class="nav" id="calNext" aria-label="Next month">›</button></div>
+      <div class="grid" id="calGrid"></div>
+      <p class="small" style="margin-bottom:0">Tap a pink day to open that trip, or an empty day to start one.</p>
+    </div>
+    <div class="head"><h2>Our adventures</h2><button class="pill" id="newTrip">+ New</button></div>
+    <div id="tripList"></div>
+  </div>
+  <div id="advTrip" hidden></div>
+</section>
 
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -219,7 +314,9 @@ function render(){
   $("#bePeanut").setAttribute("aria-pressed",me==="Peanut");
   $("#beMochi").setAttribute("aria-pressed",me==="Mochi");
   const ready=!!me&&!!room;
-  for(const id of ["#inbox","#love","#compose","#bell","#sent"])$(id).hidden=!ready;
+  $("#tabs").hidden=!ready;$("#tabNotes").setAttribute("aria-pressed",tab!=="adv");$("#tabAdv").setAttribute("aria-pressed",tab==="adv");
+  for(const id of ["#inbox","#love","#compose","#bell","#sent"])$(id).hidden=!ready||tab==="adv";
+  $("#adv").hidden=!ready||tab!=="adv";
   if(!ready)return;
   const o=other(me);
   $("#composeTitle").textContent=`${me} has something to tell ${o}`;
@@ -233,6 +330,8 @@ function render(){
   topicFor(me).then(t=>{$("#myTopic").textContent=t});
   $("#inboxTitle").textContent=unread?`${o} left you ${unread===1?"a note":unread+" notes"}`:"For you";
   $("#inboxList").innerHTML=inb.length?inb.map(n=>card(n,"in")).join(""):`<p class="empty">No notes from ${esc(o)} right now. All calm in the tin.</p>`;
+  $("#tabNotes").textContent="💌 Notes"+(unread?" ("+unread+")":"");
+  renderAdv();
   $("#sentList").innerHTML=out.length?out.map(n=>card(n,"out")).join(""):`<p class="empty">Nothing waiting. Leave ${esc(o)} a note whenever you need to.</p>`;
 }
 function setFeel(v){feel=v;const m=$("#bigMeter");m.style.setProperty("--p",v+"%");m.textContent=v+"%";$("#wx").textContent=`${sky(v)} Feeling ${v}% today`}
@@ -317,6 +416,175 @@ $("#photoForm").onsubmit=async e=>{
   btn.disabled=false;
 };
 
+/* ---- Adventures: a shared trip calendar, saved in the same room ---- */
+let tab="notes";try{tab=localStorage.getItem("pm-tab")==="adv"?"adv":"notes"}catch(e){}
+let trips=[],items=[],advReady=null,openTrip=null,goDay=null,advSig="",tripEmoji="🗺️",advBusy=false;
+const EMOJI=["🗺️","✈️","🏝️","🏔️","🏙️","🚆","🍜","☕","🌸","🎒"];
+let calMonth=(()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),1)})();
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pd=s=>{const [y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)};
+const plus=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const gap=(a,b)=>Math.round((pd(b)-pd(a))/DAY);
+const todayS=()=>ymd(new Date());
+const dayName=s=>pd(s).toLocaleDateString(undefined,{weekday:"short",day:"numeric",month:"short"});
+function range(t){
+  const a=pd(t.start_date),b=pd(t.end_date),yr=new Date().getFullYear();
+  const o={day:"numeric",month:"short"};
+  const yb=b.getFullYear()!==yr||a.getFullYear()!==b.getFullYear();
+  if(t.start_date===t.end_date)return a.toLocaleDateString(undefined,{weekday:"short",...o,...(yb?{year:"numeric"}:{})});
+  return a.toLocaleDateString(undefined,{...o,...(a.getFullYear()!==b.getFullYear()?{year:"numeric"}:{})})+" – "+b.toLocaleDateString(undefined,{...o,...(yb?{year:"numeric"}:{})});
+}
+function countdown(t){
+  const now=todayS(),n=gap(t.start_date,t.end_date)+1;
+  if(now<t.start_date){const d=gap(now,t.start_date);return d===1?"Tomorrow! 🎒":"In "+d+" days"}
+  if(now<=t.end_date)return "Happening now 🎒 Day "+(gap(t.start_date,now)+1)+" of "+n;
+  return "A happy memory ✨";
+}
+const tripOn=s=>trips.find(t=>t.start_date<=s&&s<=t.end_date);
+const daysOf=t=>{const out=[];for(let s=t.start_date;s<=t.end_date&&out.length<200;s=plus(s,1))out.push(s);return out};
+const mark=w=>w==="Mochi"?"🍡":w==="Peanut"?"🥜":"";
+function advSay(t,bad){const m=$("#advMsg");m.style.color=bad?"#c0392b":"";m.textContent=t;clearTimeout(advSay.t);if(t&&!bad)advSay.t=setTimeout(()=>m.textContent="",4000)}
+const missing=e=>/PGRST205|PGRST204|42P01/.test(String(e&&e.code||""))||/does not exist|schema cache/i.test(String(e&&e.message||""));
+function typing(){const a=document.activeElement;if(a&&$("#adv").contains(a)&&a.matches("input,select,textarea")&&!a.closest("[hidden]"))return true;return [...document.querySelectorAll("#advTrip input[type=text]")].some(i=>i.value.trim())}
+
+async function loadAdv(force){
+  if(!db||advBusy)return;
+  const [a,b]=await Promise.all([db.from("trips").select("*").order("start_date"),db.from("trip_items").select("*").order("created_at")]);
+  const err=a.error||b.error;
+  if(err){
+    if(missing(err)){advReady=false;renderAdv(true)}
+    else advSay("Couldn't load your adventures: "+(err.message||"check your connection"),true);
+    return;
+  }
+  advReady=true;trips=a.data||[];items=b.data||[];
+  const sig=JSON.stringify([trips,items]);
+  if((force||sig!==advSig)&&renderAdv(force))advSig=sig;
+}
+async function advWrite(q,ok){
+  advBusy=true;const {data,error}=await q;advBusy=false;
+  if(error){advSay(missing(error)?"The adventure calendar isn't set up in Supabase yet.":"That didn't go through: "+(error.message||"check your connection"),true);return null}
+  if(ok)advSay(ok);
+  await loadAdv(true);return data||true;
+}
+
+function renderAdv(force){
+  if(tab!=="adv"||!me||!room)return false;
+  if(!force&&typing())return false;
+  $("#advSetup").hidden=advReady!==false;
+  if(advReady===false){$("#advHome").hidden=true;$("#advTrip").hidden=true;$("#tripForm").hidden=true;return true}
+  if(openTrip&&!trips.find(t=>t.id===openTrip))openTrip=null;
+  $("#advHome").hidden=!!openTrip;$("#advTrip").hidden=!openTrip;
+  openTrip?renderTrip():renderHome();
+  return true;
+}
+function renderHome(){
+  const y=calMonth.getFullYear(),m=calMonth.getMonth();
+  $("#calTitle").textContent=calMonth.toLocaleDateString(undefined,{month:"long",year:"numeric"});
+  const lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),now=todayS();
+  let h=["M","T","W","T","F","S","S"].map(d=>`<div class="dow" aria-hidden="true">${d}</div>`).join("")+"<div></div>".repeat(lead);
+  for(let d=1;d<=dim;d++){
+    const s=ymd(new Date(y,m,d)),t=tripOn(s);
+    const lab=dayName(s)+(t?", "+t.title:", free");
+    h+=`<button class="d${t?" trip":""}${s===now?" now":""}" data-day="${s}"${t?` data-trip="${esc(t.id)}"`:""} aria-label="${esc(lab)}">${d}${t?`<span class="e" aria-hidden="true">${esc(s===t.start_date||d===1?t.emoji||"🗺️":"·")}</span>`:""}</button>`;
+  }
+  $("#calGrid").innerHTML=h;
+  const now2=todayS(),up=trips.filter(t=>t.end_date>=now2),past=trips.filter(t=>t.end_date<now2).reverse();
+  const tile=t=>`<button class="trip" data-open="${esc(t.id)}"><span class="em" aria-hidden="true">${esc(t.emoji||"🗺️")}</span><span><h3>${esc(t.title)}</h3><div class="when">${t.place?esc(t.place)+" · ":""}${esc(range(t))}</div><div class="cd">${esc(countdown(t))}</div></span></button>`;
+  $("#tripList").innerHTML=(up.length?up.map(tile).join(""):`<p class="empty">No adventures planned yet. Tap <b>+ New</b> and dream one up together.</p>`)+
+    (past.length?`<details class="past"><summary>Past adventures (${past.length})</summary>${past.map(tile).join("")}</details>`:"");
+}
+function itemRow(i,ideas,t){
+  const days=daysOf(t);
+  const was=i.day&&!days.includes(i.day)?` <span class="by">(was ${esc(dayName(i.day))})</span>`:"";
+  const move=ideas?`<select data-move="${esc(i.id)}" aria-label="Move to a day"><option value="">Move to…</option>${days.map((s,k)=>`<option value="${s}">Day ${k+1} · ${esc(dayName(s))}</option>`).join("")}</select>`:"";
+  return `<div class="it"><label class="ck"><input type="checkbox" data-done="${esc(i.id)}"${i.done?" checked":""} aria-label="Done"></label>
+    <div class="tx${i.done?" done":""}">${i.time?`<span class="tm">${esc(i.time)}</span>`:""}${esc(i.text)}${was} <span class="by">· ${esc(i.added_by||"")} ${mark(i.added_by)}</span></div>
+    ${move}<button class="x" data-edit="${esc(i.id)}" aria-label="Edit">✎</button><button class="x" data-rm="${esc(i.id)}" aria-label="Remove">×</button></div>`;
+}
+const byTime=(a,b)=>(a.time||"99").localeCompare(b.time||"99")||String(a.created_at).localeCompare(String(b.created_at));
+function renderTrip(){
+  const t=trips.find(x=>x.id===openTrip);if(!t)return;
+  const days=daysOf(t),mine=items.filter(i=>i.trip_id===t.id);
+  const ideas=mine.filter(i=>!i.day||!days.includes(i.day));
+  let h=`<button class="back" id="advBack">‹ All adventures</button>
+  <div class="card"><div class="thead"><span class="em" aria-hidden="true">${esc(t.emoji||"🗺️")}</span><div>
+    <h2>${esc(t.title)}</h2><div class="when">${t.place?esc(t.place)+" · ":""}${esc(range(t))}</div><div class="cd">${esc(countdown(t))}</div>
+    <div class="tools"><button class="del" id="tripEdit">Edit</button><button class="del" id="tripDel">Delete</button></div></div></div></div>
+  <div class="head"><h2>Day by day</h2></div><div class="card">`;
+  days.forEach((s,k)=>{
+    const list=mine.filter(i=>i.day===s).sort(byTime);
+    h+=`<div class="day" id="day-${s}"><h4>Day ${k+1}<small>${esc(dayName(s))}</small></h4>
+      ${list.length?list.map(i=>itemRow(i,false,t)).join(""):`<p class="empty sm">Nothing planned yet. Free to wander.</p>`}
+      <form class="add" data-day="${s}"><input type="time" aria-label="Time (optional)"><input type="text" maxlength="300" placeholder="Add a plan…" aria-label="Add a plan for ${esc(dayName(s))}"><button class="pill" type="submit">Add</button></form></div>`;
+  });
+  h+=`</div><div class="head"><h2>Ideas &amp; wishlist</h2></div><div class="card"><p class="sub">Cafés to try, things to see. Move one into a day when you're ready.</p>
+    ${ideas.length?ideas.map(i=>itemRow(i,true,t)).join(""):`<p class="empty sm">No ideas yet.</p>`}
+    <form class="add" data-day=""><input type="text" maxlength="300" placeholder="A café, a hike, a night market…" aria-label="Add an idea"><button class="pill" type="submit">Add</button></form></div>`;
+  $("#advTrip").innerHTML=h;
+  if(goDay){const el=document.getElementById("day-"+goDay);goDay=null;if(el){el.classList.add("hl");el.scrollIntoView({block:"start",behavior:"smooth"})}}
+}
+function tripForm(t,from){
+  const f=$("#tripForm");f.dataset.id=t?t.id:"";
+  $("#tripFormTitle").textContent=t?"Edit this adventure":"Plan a new adventure";
+  $("#tSave").textContent=t?"Save changes":"Save adventure";
+  $("#tTitle").value=t?t.title:"";$("#tPlace").value=t?t.place||"":"";
+  $("#tFrom").value=t?t.start_date:from||"";$("#tTo").value=t?t.end_date:from||"";
+  tripEmoji=t&&t.emoji||"🗺️";drawEmoji();
+  f.hidden=false;f.scrollIntoView({block:"start",behavior:"smooth"});$("#tTitle").focus({preventScroll:true});
+}
+function drawEmoji(){$("#tEmoji").innerHTML=EMOJI.map(e=>`<button type="button" data-emoji="${e}" aria-pressed="${e===tripEmoji}" aria-label="Sticker ${e}">${e}</button>`).join("")}
+
+function setTab(t){tab=t;try{localStorage.setItem("pm-tab",t)}catch(e){}render();if(t==="adv")loadAdv(true);window.scrollTo({top:0})}
+$("#tabNotes").onclick=()=>setTab("notes");
+$("#tabAdv").onclick=()=>setTab("adv");
+$("#calPrev").onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);renderHome()};
+$("#calNext").onclick=()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);renderHome()};
+$("#newTrip").onclick=()=>tripForm(null);
+$("#tCancel").onclick=()=>{$("#tripForm").hidden=true;if(document.activeElement)document.activeElement.blur()};
+$("#tEmoji").onclick=e=>{const b=e.target.closest("[data-emoji]");if(!b)return;tripEmoji=b.dataset.emoji;drawEmoji()};
+$("#tFrom").onchange=()=>{const a=$("#tFrom").value,b=$("#tTo").value;if(a&&(!b||b<a))$("#tTo").value=a};
+$("#tripForm").onsubmit=async e=>{
+  e.preventDefault();if(!db||!me)return;
+  const id=$("#tripForm").dataset.id,title=$("#tTitle").value.trim(),place=$("#tPlace").value.trim(),a=$("#tFrom").value,b=$("#tTo").value;
+  if(!title||!a||!b){advSay("Give it a name and both dates.",true);return}
+  if(b<a){advSay("The last day can't be before the first day.",true);return}
+  if(gap(a,b)>120){advSay("Keep an adventure to 4 months or less.",true);return}
+  const row={title,place,emoji:tripEmoji,start_date:a,end_date:b};
+  $("#tSave").disabled=true;
+  const res=id?await advWrite(db.from("trips").update(row).eq("id",id),"Saved ✨"):await advWrite(db.from("trips").insert({...row,room,created_by:me}).select().single(),"Adventure saved 🗺️");
+  $("#tSave").disabled=false;
+  if(!res)return;
+  $("#tripForm").hidden=true;
+  if(!id){if(res.id)openTrip=res.id;ping(other(me),`${me} started planning a new adventure 🗺️`,{tags:"world_map"})}
+  calMonth=new Date(pd(a).getFullYear(),pd(a).getMonth(),1);renderAdv(true);
+};
+$("#adv").addEventListener("click",async e=>{
+  const g=s=>e.target.closest(s);let b;
+  if((b=g("[data-open]"))){openTrip=b.dataset.open;$("#tripForm").hidden=true;renderAdv(true);window.scrollTo({top:0});return}
+  if((b=g(".grid [data-day]"))){if(b.dataset.trip){openTrip=b.dataset.trip;goDay=b.dataset.day;$("#tripForm").hidden=true;renderAdv(true)}else tripForm(null,b.dataset.day);return}
+  if(g("#advBack")){openTrip=null;renderAdv(true);window.scrollTo({top:0});return}
+  const t=trips.find(x=>x.id===openTrip);
+  if(g("#tripEdit")&&t){tripForm(t);return}
+  if(g("#tripDel")&&t){if(confirm(`Delete "${t.title}" and everything planned in it? This can't be undone.`)){openTrip=null;await advWrite(db.from("trips").delete().eq("id",t.id),"Adventure deleted")}return}
+  if((b=g("[data-rm]"))){const i=items.find(x=>x.id===b.dataset.rm);if(i&&confirm(`Remove "${i.text}"?`))await advWrite(db.from("trip_items").delete().eq("id",i.id));return}
+  if((b=g("[data-edit]"))){const i=items.find(x=>x.id===b.dataset.edit);if(!i)return;const v=prompt("Edit this plan",i.text);if(v===null)return;const s=v.trim().slice(0,300);if(s&&s!==i.text)await advWrite(db.from("trip_items").update({text:s}).eq("id",i.id));return}
+});
+$("#adv").addEventListener("change",async e=>{
+  const c=e.target.closest("[data-done]"),m=e.target.closest("[data-move]");
+  if(c){c.disabled=true;await advWrite(db.from("trip_items").update({done:c.checked}).eq("id",c.dataset.done))}
+  else if(m&&m.value){const s=m.value;m.disabled=true;if(await advWrite(db.from("trip_items").update({day:s}).eq("id",m.dataset.move),"Moved to "+dayName(s))){goDay=s;renderAdv(true)}}
+});
+$("#adv").addEventListener("submit",async e=>{
+  const f=e.target.closest("form.add");if(!f||!db||!me)return;e.preventDefault();
+  const txt=f.querySelector("input[type=text]"),tm=f.querySelector("input[type=time]"),text=txt.value.trim();
+  if(!text){txt.focus();return}
+  const btn=f.querySelector("button");btn.disabled=true;
+  const ok=await advWrite(db.from("trip_items").insert({room,trip_id:openTrip,day:f.dataset.day||null,time:tm&&tm.value||null,text,added_by:me}));
+  btn.disabled=false;
+  if(ok){const d=f.dataset.day;if(d){goDay=null;renderAdv(true);const nf=document.querySelector(`#day-${d} form.add input[type=text]`);if(nf)nf.focus({preventScroll:true})}}
+});
+
 /* ---- Supabase: paste your two values here ---- */
 const SUPABASE_URL="https://xwqtmleppfmvbrgyvlnl.supabase.co";
 const SUPABASE_KEY="sb_publishable_ikqYBGKsLRaHbBpblpfsPw_X-DmB_H7";
@@ -335,7 +603,7 @@ async function load(){
   if(!db)return;
   const {data,error}=await db.from("notes").select("*").order("created_at",{ascending:false}).limit(100);
   if(error){status("Couldn't load notes: "+(error.message||"check your connection"));return}
-  status("");
+  status("");if(tab==="adv")loadAdv();
   notes=data.map(r=>({id:r.id,from:r.sender,to:r.recipient,feel:r.feel,wants:r.wants||[],feelText:r.feel_text,needText:r.need_text,created:Date.parse(r.created_at),ackAt:r.ack_at?Date.parse(r.ack_at):null}));
   render();
 }
