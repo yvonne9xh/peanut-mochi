@@ -147,8 +147,10 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;color:var(--ink);background:
 .hearts{width:100%;min-height:64px;border:0;border-radius:999px;background:var(--mochi);color:#3b2a1e;font:600 20px Fredoka,Nunito,sans-serif}
 .hearts:active{transform:scale(.97)}
 .hearts{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:background .2s}
-.hearts.nut{background:var(--nut);color:#fff}
-.hearts.mochi.held{background:#f7c6d0;transform:scale(.96,.9)}
+.hearts.nut,.hearts.mochi{border:3px solid #a8713f;color:#3b2a1e}
+.hearts.nut{background:var(--mochi)}
+.hearts.mochi{background:#fff}
+.hearts.mochi.held{background:#fff3f6;transform:scale(.96,.9)}
 .hint{color:var(--soft);font-size:13px;text-align:center;margin:6px 0 0}
 .row{display:flex;gap:8px;margin-top:12px}
 .row input[type=text]{flex:1 1 auto;font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
@@ -436,7 +438,7 @@ const fx=(()=>{
 })();
 function setLoveBtn(){
   const b=$("#heartBtn"),h=$("#heartHint");if(!b||fx.busy())return;
-  if(me==="Mochi"){b.textContent="Hold to squish a mochi hug 🍡";h.textContent="Hold longer for a bigger hug.";b.className="hearts mochi"}
+  if(me==="Mochi"){b.textContent="Hold to squish a mochi hug 🍡";h.textContent="Press and hold to grow your mochi. The longer you hold, the bigger the hug.";b.className="hearts mochi"}
   else{b.textContent="Shoot peanut crumbles 🥜";h.textContent="Tap fast. Every crumble flies to Mochi.";b.className="hearts nut"}
 }
 function loveSay(t,bad){const m=$("#loveMsg");m.style.color=bad?"#c0392b":"";m.textContent=t;clearTimeout(loveSay.t);loveSay.t=setTimeout(()=>m.textContent="",4000)}
