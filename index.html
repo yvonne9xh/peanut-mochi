@@ -146,6 +146,10 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;color:var(--ink);background:
 .love .sub{color:var(--soft);font-size:14px;margin:0 0 14px}
 .hearts{width:100%;min-height:64px;border:0;border-radius:999px;background:var(--mochi);color:#3b2a1e;font:600 20px Fredoka,Nunito,sans-serif}
 .hearts:active{transform:scale(.97)}
+.hearts{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:background .2s}
+.hearts.nut{background:var(--nut);color:#fff}
+.hearts.mochi.held{background:#f7c6d0;transform:scale(.96,.9)}
+.hint{color:var(--soft);font-size:13px;text-align:center;margin:6px 0 0}
 .row{display:flex;gap:8px;margin-top:12px}
 .row input[type=text]{flex:1 1 auto;font:16px Nunito,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:10px 16px;min-height:44px}
 .photo{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
@@ -158,7 +162,8 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;color:var(--ink);background:
   <div class="card love">
     <h2 id="loveTitle">Send a little love</h2>
     <p class="sub" id="loveSub">Goes straight to their phone. Not saved here.</p>
-    <button class="hearts" id="heartBtn">Send hearts 💗</button>
+    <button class="hearts" id="heartBtn" type="button">Send hearts 💗</button>
+    <p class="hint" id="heartHint"></p>
     <form class="row" id="quickForm">
       <input type="text" id="quickIn" maxlength="300" placeholder="A little message…" aria-label="A little message">
       <button class="pill" type="submit">Send</button>
@@ -325,7 +330,7 @@ function render(){
   const mine=notes.filter(live);
   const inb=mine.filter(n=>n.to===me),out=mine.filter(n=>n.from===me);
   const unread=inb.filter(n=>!n.ackAt).length;
-  $("#loveTitle").textContent=`Send ${o} a little love`;
+  $("#loveTitle").textContent=`Send ${o} a little love`;setLoveBtn();
   document.title=(unread?"("+unread+") ":"")+"Peanut & Mochi";
   topicFor(me).then(t=>{$("#myTopic").textContent=t});
   $("#inboxTitle").textContent=unread?`${o} left you ${unread===1?"a note":unread+" notes"}`:"For you";
@@ -378,17 +383,91 @@ async function ping(who,msg,extra){
   try{
     const t=await topicFor(who);
     const url="https://ntfy.sh/"+t+"?title="+encodeURIComponent("Peanut & Mochi")+"&tags="+((extra&&extra.tags)||"love_letter")+"&priority="+((extra&&extra.priority)||3)+"&click="+encodeURIComponent(location.origin+location.pathname);
-    const r=await fetch(url,{method:"POST",body:msg});return r.ok;
+    const r=await fetch(url,{method:"POST",body:msg,keepalive:true});return r.ok;
   }catch(e){}
 }
 $("#copyTopic").onclick=async()=>{try{await navigator.clipboard.writeText($("#myTopic").textContent);$("#copyTopic").textContent="Copied"}catch(e){$("#copyTopic").textContent="Hold to copy"}setTimeout(()=>$("#copyTopic").textContent="Copy",2000)};
 
+/* LOVE SHOTS: Peanut fires peanut crumbles at Mochi; Mochi squishes a mochi hug for Peanut */
+const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fx=(()=>{
+  const c=document.createElement("canvas");c.id="fx";c.setAttribute("aria-hidden","true");
+  c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50";
+  document.body.appendChild(c);
+  const g=c.getContext("2d");let W=0,H=0,raf=0,last=0;const parts=[];let blob=null;
+  function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
+  size();addEventListener("resize",size);
+  const R=(a,b)=>a+Math.random()*(b-a);
+  const CRUMB=["#d9a066","#c68a4e","#e8bd85","#b37840","#f0d1a0","#a86b35"];
+  const MOCHI=["#fff6f8","#fbd3dc","#f2a7b5","#d8ecc4","#fff1d6"];
+  function heart(x,y,s){g.beginPath();g.moveTo(x,y+s*.3);g.bezierCurveTo(x,y,x-s*.5,y,x-s*.5,y+s*.3);g.bezierCurveTo(x-s*.5,y+s*.6,x,y+s*.8,x,y+s);g.bezierCurveTo(x,y+s*.8,x+s*.5,y+s*.6,x+s*.5,y+s*.3);g.bezierCurveTo(x+s*.5,y,x,y,x,y+s*.3);g.fill()}
+  function face(x,y,r,a){if(r<9)return;g.fillStyle=`rgba(59,42,30,${a})`;const e=r*.32;g.beginPath();g.arc(x-e,y-r*.05,Math.max(1.2,r*.08),0,7);g.arc(x+e,y-r*.05,Math.max(1.2,r*.08),0,7);g.fill();g.fillStyle=`rgba(240,120,140,${a*.55})`;g.beginPath();g.ellipse(x-e*1.45,y+r*.2,r*.16,r*.09,0,0,7);g.ellipse(x+e*1.45,y+r*.2,r*.16,r*.09,0,0,7);g.fill();g.strokeStyle=`rgba(59,42,30,${a})`;g.lineWidth=Math.max(1,r*.06);g.beginPath();g.arc(x,y+r*.08,r*.13,.15*Math.PI,.85*Math.PI);g.stroke()}
+  function mochi(x,y,r,sx,sy,col,a,withFace){g.save();g.translate(x,y);g.scale(sx,sy);g.globalAlpha=a;const gr=g.createRadialGradient(-r*.3,-r*.35,r*.1,0,0,r);gr.addColorStop(0,"#ffffff");gr.addColorStop(1,col);g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,7);g.fill();g.strokeStyle="rgba(232,154,172,.9)";g.lineWidth=1.5;g.stroke();if(withFace)face(0,0,r,1);g.restore();g.globalAlpha=1}
+  function draw(p,a){
+    g.save();g.translate(p.x,p.y);g.rotate(p.rot);g.globalAlpha=a;
+    if(p.k==="crumb"){g.fillStyle=p.col;g.beginPath();p.pts.forEach(([t,r],i)=>{const x=Math.cos(t)*r*p.r,y=Math.sin(t)*r*p.r;i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath();g.fill();g.fillStyle="rgba(90,55,25,.35)";g.beginPath();g.arc(p.r*.2,p.r*.15,p.r*.22,0,7);g.fill()}
+    else if(p.k==="nut"){g.fillStyle="#d4a26a";g.beginPath();g.ellipse(0,0,p.r,p.r*.72,0,0,7);g.fill();g.strokeStyle="rgba(120,75,35,.7)";g.lineWidth=1.4;g.beginPath();g.moveTo(-p.r*.8,0);g.lineTo(p.r*.8,0);g.stroke();g.fillStyle="rgba(255,240,215,.5)";g.beginPath();g.ellipse(-p.r*.3,-p.r*.3,p.r*.3,p.r*.15,-.3,0,7);g.fill()}
+    else if(p.k==="heart"){g.fillStyle=p.col;heart(0,-p.r/2,p.r)}
+    g.restore();g.globalAlpha=1;
+    if(p.k==="ball"){const w=1+Math.sin(p.age*14+p.ph)*.12*Math.max(0,1-p.age);mochi(p.x,p.y,p.r,w,2-w,p.col,a,p.face)}
+  }
+  function loop(t){
+    const dt=Math.min(.05,(t-(last||t))/1000);last=t;g.clearRect(0,0,W,H);
+    for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.age+=dt;if(p.age>=p.life){parts.splice(i,1);continue}
+      p.vy+=p.gy*dt;p.vx*=1-p.drag*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rot+=p.vr*dt;
+      const f=p.life-p.age;draw(p,Math.min(1,f/.45))}
+    if(blob){const el=blob.el.getBoundingClientRect(),k=Math.min(1,(performance.now()-blob.t0)/2600),r=24+30*k,s=Math.sin(t/60)*.05*(1+k);
+      mochi(el.left+el.width/2,el.top-r-12,r,1.12+.18*k+s,.9-.14*k-s,"#f7c6d0",1,true)}
+    if(parts.length||blob)raf=requestAnimationFrame(loop);else{raf=0;last=0;g.clearRect(0,0,W,H)}
+  }
+  const go=()=>{if(!raf)raf=requestAnimationFrame(loop)};
+  function from(el){const b=el.getBoundingClientRect();return{x:b.left+b.width/2,y:b.top+6,w:b.width}}
+  return{
+    crumbs(el,n){if(calm())return;const o=from(el);for(let i=0;i<n;i++){const big=i===0&&Math.random()<.6,a=-Math.PI/2+R(-.55,.55),v=R(520,980);
+      const pts=[];const m=5+(Math.random()*3|0);for(let j=0;j<m;j++)pts.push([j/m*Math.PI*2+R(-.3,.3),R(.55,1)]);
+      parts.push({k:big?"nut":"crumb",x:o.x+R(-o.w*.15,o.w*.15),y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,gy:1100,drag:.6,rot:R(0,6),vr:R(-12,12),r:big?R(9,12):R(2.5,7),pts,col:CRUMB[Math.random()*CRUMB.length|0],age:0,life:R(1.1,1.6)})}go()},
+    hold(el){if(calm())return;blob={el,t0:performance.now()};go()},
+    release(k){if(!blob)return;const el=blob.el;blob=null;if(calm())return;const b=el.getBoundingClientRect(),r=24+30*k,x=b.left+b.width/2,y=b.top-r-12,n=Math.round(7+16*k);
+      for(let i=0;i<n;i++){const a=-Math.PI/2+R(-1.1,1.1),v=R(260,560)*(0.8+k*.6),heartish=Math.random()<.35,rr=heartish?R(10,16):R(6,10+8*k);
+        parts.push({k:heartish?"heart":"ball",x:x+R(-r*.4,r*.4),y:y+R(-r*.3,r*.3),vx:Math.cos(a)*v,vy:Math.sin(a)*v,gy:heartish?-60:420,drag:1.2,rot:R(-.4,.4),vr:heartish?R(-1,1):0,r:rr,col:heartish?["#f2a7b5","#ec7f96","#f9c2cf"][Math.random()*3|0]:MOCHI[Math.random()*MOCHI.length|0],face:!heartish&&rr>=9,ph:R(0,6),age:0,life:R(1.3,2.2)})}
+      go()},
+    busy:()=>!!blob
+  };
+})();
+function setLoveBtn(){
+  const b=$("#heartBtn"),h=$("#heartHint");if(!b||fx.busy())return;
+  if(me==="Mochi"){b.textContent="Hold to squish a mochi hug 🍡";h.textContent="Hold longer for a bigger hug.";b.className="hearts mochi"}
+  else{b.textContent="Shoot peanut crumbles 🥜";h.textContent="Tap fast. Every crumble flies to Mochi.";b.className="hearts nut"}
+}
 function loveSay(t,bad){const m=$("#loveMsg");m.style.color=bad?"#c0392b":"";m.textContent=t;clearTimeout(loveSay.t);loveSay.t=setTimeout(()=>m.textContent="",4000)}
-$("#heartBtn").onclick=async()=>{
-  if(!me||!room)return;const o=other(me),b=$("#heartBtn");b.disabled=true;
-  const ok=await ping(o,`${me} sent you hearts 💗💗💗`,{tags:"heart",priority:4});
-  loveSay(ok?`Hearts on their way to ${o} 💗`:"Couldn't send. Check your connection.",!ok);b.disabled=false;
-};
+/* Peanut: every tap fires a spray; one ping goes out once she stops tapping */
+let crumbCount=0,crumbTimer=0;
+async function sendCrumbs(){clearTimeout(crumbTimer);crumbTimer=0;const n=crumbCount;crumbCount=0;if(!n||!me||!room)return;const o=other(me);
+  const ok=await ping(o,`${me} fired ${n} peanut crumbles at you 🥜💥`,{tags:"peanuts",priority:4});
+  loveSay(ok?`${n} crumbles landed on ${o} 🥜`:"Couldn't send. Check your connection.",!ok)}
+function shootCrumbs(){const b=$("#heartBtn"),n=9+(Math.random()*7|0);crumbCount+=n;fx.crumbs(b,n);
+  if(b.animate&&!calm())b.animate([{transform:"scale(.93) translateY(3px)"},{transform:"none"}],{duration:180,easing:"ease-out"});
+  loveSay(`${crumbCount} crumbles fired…`);clearTimeout(crumbTimer);crumbTimer=setTimeout(sendCrumbs,1300)}
+addEventListener("visibilitychange",()=>{if(document.hidden&&crumbCount)sendCrumbs()});
+/* Mochi: hold to squish a mochi, let go and it bursts into a hug */
+let squish=null,squishDone=0;
+function squishStart(){if(squish||!me||!room)return;squish=performance.now();fx.hold($("#heartBtn"));const b=$("#heartBtn");b.textContent="Squishing… let go to send 🍡";b.classList.add("held")}
+async function squishEnd(){if(!squish)return;const s=(performance.now()-squish)/1000;squish=null;squishDone=Date.now();const k=Math.min(1,s/2.6);fx.release(k);
+  const b=$("#heartBtn");b.classList.remove("held");setLoveBtn();
+  const word=s<.8?"little":s<2?"big":"giant",o=other(me);
+  const ok=await ping(o,`${me} squished you a ${word} mochi hug 🍡`,{tags:"dango",priority:4});
+  loveSay(ok?`A ${word} mochi hug is on its way to ${o} 🍡`:"Couldn't send. Check your connection.",!ok)}
+{const b=$("#heartBtn");
+  b.addEventListener("pointerdown",e=>{if(me!=="Mochi"||e.button>0)return;try{b.setPointerCapture(e.pointerId)}catch(_){}squishStart()});
+  for(const ev of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(ev,()=>{if(me==="Mochi")squishEnd()});
+  b.addEventListener("keydown",e=>{if(me!=="Mochi"||(e.key!==" "&&e.key!=="Enter"))return;e.preventDefault();if(!e.repeat)squishStart()});
+  b.addEventListener("keyup",e=>{if(me!=="Mochi"||(e.key!==" "&&e.key!=="Enter"))return;e.preventDefault();squishEnd()});
+  b.addEventListener("contextmenu",e=>{if(me==="Mochi")e.preventDefault()});
+  b.addEventListener("blur",()=>{if(me==="Mochi")squishEnd()});
+  b.onclick=()=>{if(!me||!room)return;
+    if(me==="Peanut"){shootCrumbs();return}
+    if(squish||Date.now()-squishDone<400)return;squishStart();setTimeout(squishEnd,500)}; // a click with no hold (e.g. screen reader) still sends a little hug
+}
 $("#quickForm").onsubmit=async e=>{
   e.preventDefault();const t=$("#quickIn").value.trim();if(!t||!me||!room)return;
   const ok=await ping(other(me),`${me}: ${t}`,{tags:"speech_balloon",priority:4});
