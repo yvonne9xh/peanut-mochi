@@ -287,6 +287,118 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;color:var(--ink);background:
 </section>
 
 </div>
+<style id="polish">
+/* POLISH  one calm system on top of the snack-tin look:
+   warm cream page, soft white cards, caramel for actions, mochi pink for love.
+   Spacing on a 4px grid; one radius family (12 / 16 / 22); one shadow recipe. */
+:root{
+  --bg:light-dark(#fbf6f0,#17110d);--bg2:light-dark(#f6ede3,#211813);
+  --card:light-dark(#ffffff,#241a15);--ink:light-dark(#3a2a1f,#f4e9de);--soft:light-dark(#8a7464,#b8a393);
+  --nut:light-dark(#a86f3c,#dba46e);--nut-ink:light-dark(#7a4f2a,#f0c79a);
+  --mochi:#f2a7b5;--mochi2:light-dark(#fdeef1,#43262d);--line:light-dark(#efe4d8,#3a2d25);
+  --field:light-dark(#fdfaf6,#1d1511);
+  --shadow:0 1px 2px light-dark(rgba(70,45,25,.06),rgba(0,0,0,.3)),0 10px 28px -14px light-dark(rgba(70,45,25,.22),rgba(0,0,0,.6));
+  --ring:0 0 0 4px light-dark(rgba(168,111,60,.18),rgba(219,164,110,.25));
+}
+body{background:
+  radial-gradient(600px 380px at 110% -60px,light-dark(#fde3ea,#2d1a20) 0,transparent 70%),
+  radial-gradient(520px 340px at -20% 0,light-dark(#f8e7d2,#2a1d14) 0,transparent 70%),
+  var(--bg);background-attachment:fixed;-webkit-font-smoothing:antialiased;letter-spacing:.005em}
+.wrap{max-width:540px;padding:20px 16px 80px}
+h1,h2,h3{letter-spacing:-.01em;color:var(--ink)}
+
+[hidden]{display:none!important}
+
+/* header: a little welcome card with your photo */
+.top{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:14px;box-shadow:var(--shadow);margin-bottom:16px;gap:16px;position:relative;overflow:hidden}
+.top::after{content:"🥜 🍡";position:absolute;right:14px;bottom:10px;font-size:15px;opacity:.55;letter-spacing:4px}
+.hug{width:clamp(96px,27vw,128px);border-radius:20px;box-shadow:0 0 0 4px var(--mochi2),0 8px 20px -10px rgba(80,50,30,.45)}
+.top h1{font-size:clamp(28px,7.5vw,36px);line-height:1.05}
+.top p{font-size:14.5px;margin-top:6px;max-width:22ch}
+
+/* segmented controls: who you are, and notes or adventures */
+.who,.tabs{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px;display:flex;align-items:center}
+.who{margin:0 0 16px}
+.who span{padding:0 6px 0 12px;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.who .pill,.tabs .pill{flex:1 1 0;border:0;background:transparent;min-height:42px;font-weight:700;color:var(--soft);box-shadow:none;transition:background .2s,color .2s,box-shadow .2s}
+.who .pill[aria-pressed=true],.tabs .pill[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(70,45,25,.12),0 4px 12px -6px rgba(70,45,25,.25)}
+.tabs{margin:0 0 22px}
+.status:empty{display:none}
+.status{margin:-4px 0 14px;text-align:center}
+
+/* buttons */
+.pill{border:1.5px solid var(--line);background:var(--card);font-weight:700;transition:background .15s,border-color .15s,transform .1s}
+.pill:hover{border-color:var(--nut)}
+.pill:active,.send:active,.ack:active{transform:scale(.97)}
+.send{background:linear-gradient(180deg,light-dark(#b97d47,#e3ae78),var(--nut));color:light-dark(#fff,#2a1b10);border-radius:16px;min-height:54px;box-shadow:0 8px 18px -10px rgba(168,111,60,.7),inset 0 1px 0 rgba(255,255,255,.25);letter-spacing:.01em}
+.ack{border-radius:14px;padding:10px 18px;box-shadow:0 6px 14px -8px rgba(242,167,181,.9)}
+.del,.change{color:var(--soft);text-underline-offset:3px}
+.change{display:block;margin:-6px 4px 10px auto;min-height:32px}
+.advmsg:empty,.lovemsg:empty{min-height:0;margin:0}
+.back{color:var(--nut-ink)}
+
+/* fields */
+.room input,.own input,.row input[type=text],textarea,.adv input[type=text],.adv input[type=date],.adv input[type=time],.adv select{background:var(--field);border:1.5px solid var(--line);transition:border-color .15s,box-shadow .15s}
+.room input:focus,.own input:focus,.row input[type=text]:focus,textarea:focus,.adv input:focus,.adv select:focus{outline:none;border-color:var(--nut);box-shadow:var(--ring)}
+textarea{border-radius:16px;padding:12px 14px}
+label.f{font-size:14px;margin:14px 0 6px}
+.room{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:var(--shadow)}
+.room small{line-height:1.45}
+
+/* cards and sections */
+.sec{margin:0 0 26px}
+.sec>h2,.adv .head h2{font-size:20px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card{border-radius:22px;padding:20px;box-shadow:var(--shadow)}
+.card h2{font-size:21px}
+.card+.card{margin-top:14px}
+.empty{background:var(--card);border:1.5px dashed var(--line);border-radius:18px;padding:16px;text-align:center;font-size:14.5px}
+.empty.sm{background:none;border:0;text-align:left;padding:2px 0}
+
+/* notes */
+.note{grid-template-columns:56px minmax(0,1fr);gap:14px}
+.note .m{width:56px;height:56px;font-size:15px!important}
+.note h3{font-size:18px}
+.note .lab,.lab{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--soft)}
+.note .q{background:var(--bg2);border-radius:12px;padding:10px 12px;margin:2px 0 6px}
+.note .meta{font-size:12.5px}
+#wantsLabel{margin:4px 0 8px}
+
+/* feeling meter + chips */
+.feel{background:var(--bg2);border-radius:18px;padding:14px;margin:12px 0 18px}
+.big{width:112px;height:112px;font-size:30px;box-shadow:0 8px 20px -12px rgba(242,167,181,.9)}
+.meter{border-width:3px}
+.chip{border:1.5px solid var(--line);background:var(--field);font-size:14.5px;min-height:40px;transition:background .15s,border-color .15s}
+.chip[aria-pressed=true]{border-color:var(--mochi);background:var(--mochi2);color:var(--ink)}
+
+/* love card */
+.love .sub{margin-bottom:16px}
+.hearts{box-shadow:0 10px 22px -14px rgba(120,80,40,.6)}
+.hint{margin-top:8px}
+.photo{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.photo label.pick{border:1.5px dashed var(--line);border-radius:16px;color:var(--nut-ink);background:var(--field);transition:border-color .15s}
+.photo label.pick:hover{border-color:var(--nut)}
+.lovemsg,.toast,.advmsg{color:var(--nut-ink)}
+
+/* notification setup */
+.bell summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:32px}
+.bell summary::-webkit-details-marker{display:none}
+.bell summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg);margin-right:6px;transition:transform .2s;flex:none}
+.bell[open] summary::after{transform:rotate(-135deg)}
+.bell[open] summary{margin-bottom:10px}
+.topic code{background:var(--field);border:1.5px solid var(--line)}
+
+/* adventures */
+.nav{border:1.5px solid var(--line);background:var(--field)}
+.grid{gap:5px}
+.grid .d{border-radius:12px;transition:background .15s}
+.grid .d.trip{background:var(--mochi2);color:var(--ink)}
+.trip{border-radius:20px;box-shadow:var(--shadow);transition:transform .15s}
+.trip:active{transform:scale(.99)}
+.em{border-radius:16px}
+.cd{color:var(--nut-ink)}
+.it .tm{color:var(--nut-ink)}
+.emojis button{border:1.5px solid var(--line);background:var(--field)}
+</style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 {
