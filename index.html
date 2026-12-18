@@ -170,7 +170,7 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;color:var(--ink);background:
       <input type="text" id="quickIn" maxlength="300" placeholder="A little message…" aria-label="A little message">
       <button class="pill" type="submit">Send</button>
     </form>
-    <div class="photo" hidden><!-- paused: ntfy.sh no longer accepts uploads from web pages -->
+    <div class="photo">
       <label class="pick" for="photoIn">📷 Choose a photo</label>
       <input type="file" id="photoIn" accept="image/*">
       <img class="prev" id="photoPrev" alt="Photo to send">
@@ -607,10 +607,15 @@ $("#photoForm").onsubmit=async e=>{
   e.preventDefault();if(!photoBlob||!me||!room)return;
   const btn=e.submitter||$("#photoForm button");btn.disabled=true;loveSay("Sending photo…");
   try{
-    const t=await topicFor(other(me)),cap=$("#photoCap").value.trim();
+    const cap=$("#photoCap").value.trim();
     const msg=cap?`${me}: ${cap}`:`${me} sent you a photo 📷`;
-    const url="https://ntfy.sh/"+t+"?title="+encodeURIComponent("Peanut & Mochi")+"&tags=camera&priority=4&filename=photo.jpg&message="+encodeURIComponent(msg);
-    const r=await fetch(url,{method:"PUT",body:photoBlob});
+    /* Photos go through the Supabase Edge Function "send-photo" (supabase/functions/send-photo),
+       because ntfy.sh no longer accepts uploads straight from a web page. */
+    const r=await fetch(SUPABASE_URL+"/functions/v1/send-photo",{method:"POST",body:photoBlob,headers:{
+      "apikey":SUPABASE_KEY,"Content-Type":photoBlob.type||"image/jpeg",
+      "x-room":room,"x-recipient":other(me),"x-message":encodeURIComponent(msg)}});
+    if(r.status===404){loveSay("Photo sending needs a one-time setup in Supabase.",true);btn.disabled=false;return}
+    if(r.status===413){loveSay("That photo is too big. Try a smaller one.",true);btn.disabled=false;return}
     if(!r.ok)throw 0;
     photoBlob=null;$("#photoIn").value="";$("#photoCap").value="";$("#photoPrev").style.display="none";$("#photoForm").hidden=true;
     loveSay("Photo sent 📷");
