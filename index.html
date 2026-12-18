@@ -170,7 +170,7 @@ textarea{width:100%;font:16px/1.5 Nunito,sans-serif;color:var(--ink);background:
       <input type="text" id="quickIn" maxlength="300" placeholder="A little message…" aria-label="A little message">
       <button class="pill" type="submit">Send</button>
     </form>
-    <div class="photo">
+    <div class="photo" hidden><!-- paused: ntfy.sh no longer accepts uploads from web pages -->
       <label class="pick" for="photoIn">📷 Choose a photo</label>
       <input type="file" id="photoIn" accept="image/*">
       <img class="prev" id="photoPrev" alt="Photo to send">
@@ -493,13 +493,18 @@ async function topicFor(who){
   const h=[...new Uint8Array(buf)].slice(0,8).map(b=>b.toString(16).padStart(2,"0")).join("");
   return "pm-"+h+"-"+who.toLowerCase();
 }
+/* Phone pings go through Supabase (table "pings"), which sends them on to ntfy.sh.
+   ntfy.sh no longer accepts messages sent straight from a web page. Setup: supabase-pings.sql */
 async function ping(who,msg,extra){
+  ping.err="";
+  if(!db||!room){ping.err="offline";return false}
   try{
-    const t=await topicFor(who);
-    const url="https://ntfy.sh/"+t+"?title="+encodeURIComponent("Peanut & Mochi")+"&tags="+((extra&&extra.tags)||"love_letter")+"&priority="+((extra&&extra.priority)||3)+"&click="+encodeURIComponent(location.origin+location.pathname);
-    const r=await fetch(url,{method:"POST",body:msg,keepalive:true});return r.ok;
-  }catch(e){}
+    const {error}=await db.from("pings").insert({room,recipient:who,message:String(msg).slice(0,500),tags:(extra&&extra.tags)||"love_letter",priority:(extra&&extra.priority)||3,click:location.origin+location.pathname});
+    if(error){ping.err=missing(error)?"setup":"failed";console.warn("ping failed",error);return false}
+    return true;
+  }catch(e){ping.err="failed";console.warn("ping failed",e);return false}
 }
+const pingFail=()=>ping.err==="setup"?"Phone pings need a one-time setup in Supabase.":"Couldn't send. Check your connection.";
 $("#copyTopic").onclick=async()=>{try{await navigator.clipboard.writeText($("#myTopic").textContent);$("#copyTopic").textContent="Copied"}catch(e){$("#copyTopic").textContent="Hold to copy"}setTimeout(()=>$("#copyTopic").textContent="Copy",2000)};
 
 /* LOVE SHOTS: Peanut fires peanut crumbles at Mochi; Mochi squishes a mochi hug for Peanut */
@@ -562,7 +567,7 @@ function loveSay(t,bad){const m=$("#loveMsg");m.style.color=bad?"#c0392b":"";m.t
 let crumbCount=0,crumbTimer=0;
 async function sendCrumbs(){clearTimeout(crumbTimer);crumbTimer=0;const n=crumbCount;crumbCount=0;if(!n||!me||!room)return;const o=other(me);
   const ok=await ping(o,`${me} fired ${n} peanut crumbles at you 🥜💥`,{tags:"peanuts",priority:4});
-  loveSay(ok?`${n} crumbles landed on ${o} 🥜`:"Couldn't send. Check your connection.",!ok)}
+  loveSay(ok?`${n} crumbles landed on ${o} 🥜`:pingFail(),!ok)}
 function shootCrumbs(){const b=$("#heartBtn"),n=9+(Math.random()*7|0);crumbCount+=n;fx.crumbs(b,n);
   if(b.animate&&!calm())b.animate([{transform:"scale(.93) translateY(3px)"},{transform:"none"}],{duration:180,easing:"ease-out"});
   loveSay(`${crumbCount} crumbles fired…`);clearTimeout(crumbTimer);crumbTimer=setTimeout(sendCrumbs,1300)}
@@ -574,7 +579,7 @@ async function squishEnd(){if(!squish)return;const s=(performance.now()-squish)/
   const b=$("#heartBtn");b.classList.remove("held");setLoveBtn();
   const word=s<.8?"little":s<2?"big":s<GROW?"giant":"screen-filling",o=other(me);
   const ok=await ping(o,`${me} squished you a ${word} mochi hug 🍡`,{tags:"dango",priority:4});
-  loveSay(ok?`A ${word} mochi hug is on its way to ${o} 🍡`:"Couldn't send. Check your connection.",!ok)}
+  loveSay(ok?`A ${word} mochi hug is on its way to ${o} 🍡`:pingFail(),!ok)}
 {const b=$("#heartBtn");
   b.addEventListener("pointerdown",e=>{if(me!=="Mochi"||e.button>0)return;try{b.setPointerCapture(e.pointerId)}catch(_){}squishStart()});
   for(const ev of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(ev,()=>{if(me==="Mochi")squishEnd()});
@@ -589,7 +594,7 @@ async function squishEnd(){if(!squish)return;const s=(performance.now()-squish)/
 $("#quickForm").onsubmit=async e=>{
   e.preventDefault();const t=$("#quickIn").value.trim();if(!t||!me||!room)return;
   const ok=await ping(other(me),`${me}: ${t}`,{tags:"speech_balloon",priority:4});
-  if(ok)$("#quickIn").value="";loveSay(ok?"Sent 💌":"Couldn't send. Check your connection.",!ok);
+  if(ok)$("#quickIn").value="";loveSay(ok?"Sent 💌":pingFail(),!ok);
 };
 let photoBlob=null;
 function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),"image/jpeg",.85)};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u})}
